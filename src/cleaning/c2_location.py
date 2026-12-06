@@ -1,4 +1,4 @@
-"""Owner: Member 2
+"""Owner: Mehak
 
 Owns: country_name, country_code, location_accuracy, admin_division_population.
 Output columns (see docs/schema.md):
