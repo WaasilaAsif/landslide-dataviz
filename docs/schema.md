@@ -11,14 +11,14 @@ so charts work the moment the owner's cleaning lands. Don't rename without telli
 | month | int | 1–12 | Waasila |
 | hemisphere | str | N, S | Waasila |
 | latitude, longitude | float | unchanged | Waasila |
-| country_name | str | no missing | Member 2 |
-| country_group | str | rich, other | Member 2 |
-| location_accuracy_km | float / ordered | exact=0 … 250; unknown=NaN | Member 2 |
-| admin_division_population | float | 0 → NaN | Member 2 |
-| fatality_count | float | NaN = unknown (not 0) | Member 3 |
-| injury_count | float | NaN = unknown | Member 3 |
-| fatal | bool | deaths > 0 | Member 3 |
-| is_extreme | bool | e.g. Kedarnath | Member 3 |
+| country_name | str | no missing | Mehak |
+| country_group | str | rich, other | Mehak |
+| location_accuracy_km | float / ordered | exact=0 … 250; unknown=NaN | Mehak |
+| admin_division_population | float | 0 → NaN | Mehak |
+| fatality_count | float | NaN = unknown (not 0) | Hamza |
+| injury_count | float | NaN = unknown | Hamza |
+| fatal | bool | deaths > 0 | Hamza |
+| is_extreme | bool | e.g. Kedarnath | Hamza |
 | landslide_category | str | agreed list | Ahmad |
 | trigger_group | str | agreed list | Ahmad |
 | landslide_size | ordered | small < medium < large < very_large < catastrophic; unknown | Ahmad |
