@@ -1,6 +1,6 @@
 # Landslide Data Visualization — CS 366 Term Project
 
-**Dataset:** NASA Global Landslide Catalog (GLC), 11,033 records, 31 columns, 2007–2017
+**Dataset:** NASA Global Landslide Catalog (GLC), 11,033 records, 31 columns, 1988–2017
 **Message:** *The data shows where we are watching, not where the earth is falling.*
 
 ## How the work is split (built for parallel work)
