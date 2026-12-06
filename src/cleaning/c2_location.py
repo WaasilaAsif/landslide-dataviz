@@ -212,3 +212,15 @@ def clean_location(df, verbose=True):
             print(f"{key}: {value}")
     df.attrs["c2_location_log"] = log
     return df
+
+"""
+- All 1,562 missing countries filled from lat/long (99.11% accurate when tested on rows that already had a country). 2017 is no longer empty.
+- Added columns: country_iso3, continent, hemisphere, income_group, is_high_income, location_accuracy_km + source flags
+- income_group = World Bank income group of the country IN THE YEAR of the landslide (file: data/raw/OGHIST.xlsx)
+- Please run: pip install -r requirements.txt (4 new libraries)
+
+Key finding for the narrative:
+High-income countries = 44% of recorded landslides but only 4% of them killed someone.
+Low-income countries = every 2nd recorded landslide killed someone.
+The poorer the country, the fewer small landslides recorded and the more blanks in the data.
+"""
