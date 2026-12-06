@@ -1,6 +1,6 @@
 # Cleaning decisions (agree on these BEFORE cleaning)
 
-Mark each as ✅ agreed / ❓ open. Changes after cleaning starts go through the owner of `01_base_cleaning.ipynb`.
+Mark each as   agreed / ❓ open. Changes after cleaning starts go through the owner of `01_base_cleaning.ipynb`.
 
 | # | Decision | Options | Chosen | Reason |
 |---|---|---|---|---|
