@@ -5,3 +5,7 @@ matplotlib
 seaborn
 reverse_geocoder
 jupyter
+reverse_geocoder
+pycountry
+pycountry_convert
+openpyxl
