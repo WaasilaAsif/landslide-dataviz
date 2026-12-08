@@ -1,5 +1,7 @@
 # Only drops columns that are clearly redundant or database metadata.
 # Location columns (country_code, admin_division_name, ...) are left for Mehak's step.
+# event_description is kept here: Hamza's c3 reads it to recover 'nobody died' zeros.
+# The pipeline drops it after c3 (see 01_cleaning_pipeline.ipynb).
 
 import pandas as pd
 
@@ -11,7 +13,6 @@ DROP_COLUMNS = {
     "event_import_id": "same as event_id in ~9.5k rows; internal import key",
     "event_import_source": "import metadata; only used to inspect `test` rows",
     "location_description": "duplicates event_title in ~85% of rows",
-    "event_description": "free text; long, not used in any chart",
     "source_link": "URL; source_name kept for bias analysis",
     "photo_link": "86% empty, not analysable",
     "notes": "97% empty",

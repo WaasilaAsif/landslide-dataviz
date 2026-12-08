@@ -1,17 +1,18 @@
-# Cleaning decisions (agree on these BEFORE cleaning)
+# Cleaning decisions
 
-Mark each as   agreed / ❓ open. Changes after cleaning starts go through the owner of `01_base_cleaning.ipynb`.
+What the team chose and why. Every row matches what the cleaning code in `src/cleaning/` actually does.
+Changes go through Waasila (owner of the cleaning pipeline).
 
-| # | Decision | Options | Chosen | Reason |
-|---|---|---|---|---|
-| 1 | Year range | All years / 2007+ only | | Before 2007: ~47 scattered rows, the catalog starts in 2007 |
-| 2 | Rain triggers (`rain`, `downpour`, `continuous_rain`, `monsoon`) | Keep separate / merge into `rainfall` / merge but keep `monsoon` | | |
-| 3 | `mudslide` | Keep / merge into `landslide` | | Mostly a media word, not a geological class |
-| 4 | `unknown` / `other` / NaN in categorical columns | Merge into one `unknown` / keep separate | | |
-| 5 | Missing `fatality_count` / `injury_count` | Leave as missing / fill 0 | | Missing ≠ zero |
-| 6 | `admin_division_population == 0` | Treat as missing / keep | | |
-| 7 | 1,562 rows with no country | Fill from lat/lon (reverse geocode) / drop | | Dropping risks going below 10,000 rows |
-| 8 | 90 rows with `event_import_source == "test"` | Keep / drop | | Inspect first: the ones checked look like real events |
-| 9 | ~33 rows with the same date + lat + lon | Drop duplicates / keep | | Inspect first |
-| 10 | Kedarnath 2013 (5,000 deaths) | Keep + flag / exclude / show both | | Real event but mainly a flood; figures in description vary |
-| 11 | "Rich" country group for comparison | Which countries? | | Must be defined once and used by everyone |
+| # | Decision | Options | Chosen | Owner | Reason |
+|---|---|---|---|---|---|
+| 1 | Year range | All years / 2007+ only | ✅ **2007+ only** (45 rows dropped) | Waasila | The catalog starts in 2007; the 45 earlier rows are scattered over 1988–2006 and would distort yearly charts |
+| 2 | Rain triggers (`rain`, `downpour`, `continuous_rain`, `monsoon`) | Keep separate / merge into `rainfall` / merge but keep `monsoon` | ❓ **Currently: all merged into `rainfall`** | Ahmad | Same physical trigger written several ways. **Open:** Hamza's chart 8 shows `monsoon` is fatal in 52% of records vs 26% for other rain, which is lost when merged. Decide before the final run |
+| 3 | `mudslide` | Keep / merge into `landslide` | ✅ **Kept as its own category** (2,088 rows) | Ahmad | Not merged: we can't confirm from the data which ones are true mudflows, so we don't overwrite the source label |
+| 4 | `unknown` / `other` / blank in categorical columns | Merge into one `unknown` / keep separate | ✅ **Blank → `unknown`; `other` kept separate** (101 blanks) | Ahmad | Blank and `unknown` both mean "not recorded". `other` means "recorded, but not in the list", which is different information |
+| 5 | Missing `fatality_count` / `injury_count` | Leave as missing / fill 0 | ✅ **Left missing**, except when the news text says nobody died/was hurt (38 deaths, 154 injuries set to 0) | Hamza | Missing ≠ zero. Filling with 0 would claim "no deaths" without evidence |
+| 6 | `admin_division_population == 0` | Treat as missing / keep | ✅ **0 → missing** | Mehak | A whole province can't have 0 people: 0 is a placeholder for "unknown" |
+| 7 | Rows with no country (1,562 in raw) | Fill from lat/lon (reverse geocode) / drop | ✅ **Filled from lat/lon** (offline reverse geocoding) | Mehak | Dropping would remove mostly 2016–17 rows and push us near 10,000. Validated: the method agrees with the existing country on rows that already had one |
+| 8 | 90 rows with `event_import_source == "test"` | Keep / drop | ✅ **Kept** | Waasila | Inspected: they are real, sourced events from 2007–2014; "test" is an import label, not fake data |
+| 9 | Rows with the same date + lat + lon | Drop duplicates / keep | ✅ **Dropped 24** where the title also matches | Waasila | Same event entered twice under two IDs. Same place and day with a *different* title was kept (could be two separate slides) |
+| 10 | Kedarnath 2013 (5,000 deaths) | Keep + flag / exclude / show both | ✅ **Kept + flagged** (`is_extreme`), shown with and without in chart 7 | Hamza | A real disaster (mainly a flood). Deleting it hides the truth; keeping it unflagged distorts every total. 21 records above 130 deaths are flagged by a log-IQR fence |
+| 11 | "Rich" country group | Which countries? | ✅ **World Bank "High income" in the year of the landslide** | Mehak | An official, checkable definition instead of a hand-picked list; uses the classification for that year, so countries that changed group are handled correctly |
