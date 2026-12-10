@@ -15,6 +15,12 @@ Fill in one row per step as you go. This becomes the cleaning section of the rep
 | 2.7 | **Turned location accuracy into an ordered scale and a number.** `location_accuracy` is now ordered (exact < 1km < 5km … < 250km), and a new column `location_accuracy_km` holds the number (exact = 0, unknown = empty, 544 rows). | So charts can sort and compare how precise each location is, instead of treating "5km" and "50km" as unrelated words. | 10,964 → 10,964 | 22 → 23 | figures/cleaning/c2_pipeline_log.png |
 | 2.8 | **Added `country_iso3` (3-letter country code, e.g. PAK) and `continent`.** | Map tools (Plotly, Tableau) recognise ISO codes far more reliably than names, and region charts need a continent. 0 rows missing. | 10,964 → 10,964 | 23 → 25 | figures/cleaning/c2_pipeline_log.png |
 | 2.9 | **Added `income_group` and `country_group` (rich / other).** `income_group` is the World Bank income level of the country *in the year of each landslide*. `country_group` = "rich" if that level is "High income", otherwise "other". | Decision #11. Gives the whole team one official definition of "rich" instead of our own opinion. We use the year of each landslide because countries changed level during 2007–2017 (China moved up in 2010, Chile in 2012, Bangladesh in 2014). Source file: `data/raw/OGHIST.xlsx`. Result: 4,843 rich, 6,121 other, every row matched. | 10,964 → 10,964 | 25 → 27 | figures/cleaning/c2_pipeline_log.png |
+| 3.1 | **Kept missing deaths and injuries as missing, not 0** (Hamza, `c3_impact.py`). 1,346 records have no death count and 5,516 have no injury count; they stay empty. | Decision #5. "Not reported" is not the same as "nobody died". Turning blanks into 0 would make landslides look safer than the data can prove. | 10,964 → 10,964 | 27 → 27 | figures/cleaning/22-missing-not-zero.png |
+| 3.2 | **Made deaths and injuries whole numbers** (checked for negatives and decimals first; none found). | Counts of people can't be negative or fractions. Whole numbers that still allow blanks keep the missing values intact. | 10,964 → 10,964 | 27 → 27 | figures/cleaning/23-type-fix.png |
+| 3.3 | **Filled 0 only where the news text clearly says nobody died or was hurt.** 38 death counts and 154 injury counts went from missing to 0. Rows that also mention a death word (killed, dead, missing, buried …) were never touched. | The text is the only evidence we have. We only act when it says "no one was hurt" or "no injuries" in plain words, so we don't guess. | 10,964 → 10,964 | 27 → 27 | figures/cleaning/24-text-recovery.png |
+| 3.4 | **Added `fatal`** = true if 1 or more deaths, false if 0, empty if deaths unknown. Result: 2,432 fatal, 7,186 not fatal, 1,346 unknown. | Decision #5. Lets every chart ask "how often does a landslide kill?" without counting unknown rows as safe. | 10,964 → 10,964 | 27 → 28 | figures/cleaning/26-fatal-flag.png |
+| 3.5 | **Added `is_extreme`** to flag very deadly landslides, using the outlier fence (IQR rule) on a log scale, on fatal records only. The fence is about 130 deaths, which flags 21 records (13,959 of the 30,595 recorded deaths, 45.6%). Nothing was deleted. | Decision #10. Deaths are very skewed, so a normal fence would flag far too many. Flagging instead of removing keeps the real disasters in the data and lets charts show them with or without. | 10,964 → 10,964 | 28 → 29 | figures/cleaning/28-outlier-log-chart.png, figures/cleaning/29-extreme-list.png |
+| 3.6 | **Checked the biggest record, Kedarnath (event_id 4924, 5,000 deaths).** It is flagged `is_extreme` and kept. It alone is 16.3% of all recorded deaths and decides which year is deadliest (2013). | One record shouldn't change the story without us knowing. Chart 7 has a switch to show 2013 with and without it. | 10,964 → 10,964 | 29 → 29 | figures/cleaning/30-kedarnath.png |
 
 
 
@@ -35,3 +41,18 @@ Fill in one row per step as you go. This becomes the cleaning section of the rep
 **What we did NOT do:** no rows were dropped (10,964 in, 10,964 out). The gazetteer columns weren't filled because Step 1 removes them as redundant.
 
 **New columns for everyone to use:** `country_group`, `income_group`, `continent`, `country_iso3`, `location_accuracy_km`, `country_source`, `admin_source`.
+
+
+### Step 3 explained (Hamza, `src/cleaning/c3_impact.py`)
+
+**In one line:** Step 3 cleans the death and injury counts without deleting any row and without inventing numbers.
+
+**The main problem:** 1,346 landslides have no death count. If those were treated as 0, landslides would look much safer than the data shows. So they stay missing, and the new `fatal` column keeps "unknown" separate from "no deaths".
+
+**Text recovery:** for a few rows the news text says plainly that no one died or was hurt. Only there did we set the count to 0 (38 death counts, 154 injury counts). Any row whose text also mentions a death word was left alone.
+
+**Outliers:** deaths are very skewed (most records are 0 to a few, a few are in the thousands). We used the IQR fence on a log scale, only on records with deaths. The fence is about 130 deaths and flags 21 records, which are `is_extreme`. They are flagged, not removed.
+
+**What we did NOT do:** no rows were dropped (10,964 in, 10,964 out), and no missing count was filled by guessing.
+
+**New columns for everyone to use:** `fatal`, `is_extreme`.
