@@ -9,3 +9,5 @@ reverse_geocoder
 pycountry
 pycountry_convert
 openpyxl
+kaleido
+scipy
