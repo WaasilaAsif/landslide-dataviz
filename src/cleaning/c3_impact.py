@@ -1,8 +1,3 @@
-"""Owner: Hamza
-Owns: fatality_count, injury_count, fatal, is_extreme (decisions #5, #10).
-Runs on the raw copy or inside 01_cleaning_pipeline. Needs event_description for step 3,
-so it must run before that column is dropped (otherwise step 3 is skipped).
-"""
 import numpy as np
 import pandas as pd
 
@@ -29,7 +24,7 @@ def clean_impact(df: pd.DataFrame) -> pd.DataFrame:
     ded = "fatality_count"
     inj = "injury_count"
 
-    # no negatives or decimals, then whole numbers with blanks allowed
+    # no negatives or decimals then whole numbers with blanks allowed
     for c in (ded, inj):
         bad = (df[c] < 0).sum() + ((df[c] % 1) != 0).sum() - df[c].isna().sum()
         say(f"{c}: negative or decimal values = {bad}")
@@ -52,6 +47,7 @@ def clean_impact(df: pd.DataFrame) -> pd.DataFrame:
         say("event_description not found, text recovery skipped")
 
     # True = 1+ deaths, <NA> = unknown
+    # avoided fully removing the actual row because that would deny event occuring which might disturn th eonly very biased datsa
     df["fatal"] = (df[ded] > 0).astype("boolean")
     say(f"fatal flag: {df['fatal'].value_counts(dropna=False).to_dict()}")
 

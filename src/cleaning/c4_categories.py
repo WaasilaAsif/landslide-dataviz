@@ -1,16 +1,4 @@
 
-"""Owner: Ahmad
-
-Owns: landslide_category, landslide_trigger,
-      landslide_size, landslide_setting.
-
-Derived columns:
-    trigger_group, human_caused (nullable Boolean).
-
-Proposed decisions pending team approval:
-    #2, #3, #4 in docs/decisions.md.
-"""
-
 import pandas as pd
 
 
@@ -86,7 +74,6 @@ def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
         f"cols {initial_cols}"
     )
 
-    # C4.1 — Missing value standardization
 
     print("\n[c4] standardize missing categorical values")
 
@@ -138,7 +125,6 @@ def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
 
     print(f"  - total missing values standardized: {total_missing:,}")
 
-    # C4.2 — Trigger grouping
 
     triggers = cleaned["landslide_trigger"]
 
@@ -189,7 +175,6 @@ def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
     for label, count in cleaned["trigger_group"].value_counts().items():
         print(f"    {label}: {count:,}")
 
-    # C4.3 — Preserve mudslide classification
 
     mudslide_before = int(
         df["landslide_category"].eq("mudslide").sum()
@@ -208,7 +193,6 @@ def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
 
     print("  - no valid categories removed or merged")
 
-    # C4.4 — Ordinal landslide size
 
     size_categories = [*SIZE_LEVELS, "unknown"]
 
@@ -243,8 +227,6 @@ def clean_categories(df: pd.DataFrame) -> pd.DataFrame:
         sort=False
     ).items():
         print(f"    {label}: {count:,}")
-
-    # C4.5 — Human-caused feature
 
     cols_before = cleaned.shape[1]
 
