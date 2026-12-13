@@ -116,7 +116,7 @@ Only real dependency left: charts mixing two people's columns (e.g. deaths by tr
   Always assign colours in this order. Orange, aqua and yellow are low-contrast on white, so those charts need visible labels or a legend.
 - Every chart needs: a title that states the finding (not just "Deaths by year"), axis labels with units, a source line ("Source: NASA Global Landslide Catalog"), and readable font size.
 - Export every chart to `figures/` as `<#>_<short_name>.png`. Screenshot interactive ones too.
-- For each chart write 3–4 lines in the report: **why this chart type, why this encoding, what it shows, caveat.**
+- For each chart write 3–4 lines in the report: **why this chart type, why this encoding, what it shows, Issue identified.**
 - Log every cleaning step in `docs/cleaning_log.md` (what, why, rows/cols before → after).
 
 ---
@@ -216,11 +216,11 @@ Opens with the hook (US vs India/China) + closes with the final message
 | 8 | Tableau | Fatal share by setting and trigger | Which settings are deadliest *in the record*? | Horizontal bar, sorted, n shown on each bar | Filter setting/trigger |
 | 9 | Python | Deaths-per-event distribution + Pakistan | What do outliers look like; how is Pakistan's toll built? | Log-scale box/histogram; Pakistan: total deaths vs fatal records vs largest record | Static |
 
-**Caveat you must write:** "deadliest in the record" may be reporting bias (poorer countries record mostly fatal events).
+**Issue identified you must write:** "deadliest in the record" may be reporting bias (poorer countries record mostly fatal events).
 
 ### Report sections
 - Outlier treatment + justification (keep and flag, don't delete real disasters)
-- Insights: Kedarnath sensitivity, deadliest settings + caveat
+- Insights: Kedarnath sensitivity, deadliest settings + Issue identified
 - Pakistan conclusion: one row dominates vs many reports add up
 
 ### Presentation (~3 min)

@@ -7,7 +7,7 @@ import pandas as pd
 
 MIN_YEAR = 2007  # decision #1: catalog starts in 2007; earlier rows are scattered
 
-# column -> reason (printed, and copy these into docs/cleaning_log.md)
+
 DROP_COLUMNS = {
     "event_time": "100% empty",
     "event_import_id": "same as event_id in ~9.5k rows; internal import key",
@@ -34,12 +34,10 @@ def _step(name, before, after):
 
 def clean_structure_time(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-
     # 1. Inspect `test` rows BEFORE dropping event_import_source
     n_test = (df["event_import_source"] == "test").sum()
     print(f"[c1] `test` rows: {n_test} — kept (they are real, sourced events from 2007–2014; "
           "the label is an import artefact)")
-
     # 2. Drop redundant / derivable columns
     before = df.shape
     to_drop = [c for c in DROP_COLUMNS if c in df.columns]
@@ -47,7 +45,6 @@ def clean_structure_time(df: pd.DataFrame) -> pd.DataFrame:
     _step("drop redundant columns", before, df.shape)
     for c in to_drop:
         print(f"      - {c}: {DROP_COLUMNS[c]}")
-
     # 3. Parse dates
     before = df.shape
     df["event_date"] = pd.to_datetime(df["event_date"], format=DATE_FORMAT, errors="coerce")
@@ -55,23 +52,18 @@ def clean_structure_time(df: pd.DataFrame) -> pd.DataFrame:
     print(f"[c1] unparseable dates: {n_bad}")
     df = df.dropna(subset=["event_date"])
     _step("parse dates", before, df.shape)
-
     # 4. Year range
     before = df.shape
     dropped_years = df.loc[df["event_date"].dt.year < MIN_YEAR, "event_date"].dt.year.value_counts().sort_index()
     df = df[df["event_date"].dt.year >= MIN_YEAR]
     _step(f"keep {MIN_YEAR}+", before, df.shape)
-    print(f"      dropped years: {dropped_years.to_dict()}")
-
-    # 5. Duplicates: same date + coordinates + title (normalised) = same event entered twice.
-    #    Same place/day with a DIFFERENT title is kept (could be separate slides).
+    print(f"      dropped years: {dropped_years.to_dict()}")  
     before = df.shape
     df["_title_norm"] = df["event_title"].fillna("").str.strip().str.lower()
     dup_mask = df.duplicated(subset=DUPLICATE_KEYS, keep="first")
     print(f"[c1] duplicate events (date + lat + lon + title): {dup_mask.sum()}")
     df = df[~dup_mask].drop(columns="_title_norm")
     _step("drop duplicates", before, df.shape)
-
     # 6. Derived time columns
     df["year"] = df["event_date"].dt.year.astype(int)
     df["month"] = df["event_date"].dt.month.astype(int)

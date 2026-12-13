@@ -125,7 +125,6 @@ def clean_location(df):
     df.loc[namibia, "country_code"] = "NA"
     _step("restore Namibia code 'NA' (read as missing by pandas)", before, df.shape,
           [f"rows fixed: {int(namibia.sum())}"])
-
     # 2. Same country, two spellings
     before = df.shape
     renamed = df["country_name"].isin(NAME_FIXES)
@@ -133,7 +132,6 @@ def clean_location(df):
     df["country_name"] = df["country_name"].replace(NAME_FIXES)
     _step("standardise country names", before, df.shape,
           [f"{old} -> {NAME_FIXES[old]}: {n}" for old, n in counts.items()])
-
     # 3. Reverse geocode every row (offline; mode=1 = single process, safe on Windows)
     coords = list(zip(df["latitude"].astype(float), df["longitude"].astype(float)))
     geo = pd.DataFrame(rg.search(coords, mode=1, verbose=False), index=df.index)
@@ -142,7 +140,6 @@ def clean_location(df):
     geo.loc[antimeridian, "cc"] = "FJ"
     known = df["country_code"].notna()
     agree = geo.loc[known, "cc"].eq(df.loc[known, "country_code"])
-
     # 4. Decision #7: fill missing countries (original values are never overwritten)
     before = df.shape
     code_to_name = (df.dropna(subset=["country_code", "country_name"])
@@ -161,7 +158,6 @@ def clean_location(df):
         f"({int((~agree).sum())} disagreements, all near borders)",
         f"date-line fix (Wallis & Futuna -> Fiji): {int(antimeridian.sum())}",
         "added country_source: original / reverse_geocoded"])
-
     # 5. Admin division: fill missing, then remove accents everywhere
     before = df.shape
     no_admin = df["admin_division_name"].isna()
