@@ -1,21 +1,3 @@
-"""Owner: Mehak
-
-Owns: country_name, country_code, admin_division_name, admin_division_population,
-      location_accuracy.
-Output columns (see docs/schema.md):
-    country_name (no missing), country_group ("rich"/"other"),
-    location_accuracy_km (exact=0 ... 250; unknown=NaN), admin_division_population (0 -> NaN)
-Extra columns kept for charts:
-    country_iso3 (world map), continent (region charts), income_group (4-level income),
-    country_source / admin_source ("original" or "reverse_geocoded")
-
-Decisions: #6, #7, #11 in docs/decisions.md
-    #6  admin_division_population == 0 means "unknown" -> NaN
-    #7  1,562 rows with no country -> filled from lat/lon (reverse geocoding, offline)
-    #11 "rich" = World Bank "High income" in the year of the landslide (data/raw/OGHIST.xlsx)
-Prints before/after summaries; log steps in docs/cleaning_log.md.
-Runs after c1_structure_time. Rows are never dropped here.
-"""
 from pathlib import Path
 import unicodedata
 import warnings
@@ -29,10 +11,8 @@ import reverse_geocoder as rg
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WB_HISTORY_PATH = REPO_ROOT / "data" / "raw" / "OGHIST.xlsx"
 
-# Same country written two ways in the raw data
 NAME_FIXES = {"Czech Republic": "Czechia", "Myanmar [Burma]": "Myanmar"}
 
-# Countries that appear only after reverse geocoding (not named anywhere in the raw data)
 EXTRA_NAMES = {"PF": "French Polynesia", "GL": "Greenland", "NC": "New Caledonia",
                "ZW": "Zimbabwe", "LT": "Lithuania", "GG": "Guernsey", "FJ": "Fiji"}
 
@@ -119,7 +99,7 @@ def _event_year(df):
 def clean_location(df):
     df = df.copy()
 
-    # 1. Namibia's code "NA" is read by pandas as a missing value
+    # 1 issue faced and tackledNamibia's code "NA" is read by pandas as a missing value
     before = df.shape
     namibia = df["country_name"].eq("Namibia") & df["country_code"].isna()
     df.loc[namibia, "country_code"] = "NA"
@@ -158,7 +138,7 @@ def clean_location(df):
         f"({int((~agree).sum())} disagreements, all near borders)",
         f"date-line fix (Wallis & Futuna -> Fiji): {int(antimeridian.sum())}",
         "added country_source: original / reverse_geocoded"])
-    # 5. Admin division: fill missing, then remove accents everywhere
+    # 5fill missing, then remove accents everywhere
     before = df.shape
     no_admin = df["admin_division_name"].isna()
     df["admin_source"] = np.where(no_admin, "reverse_geocoded", "original")
@@ -171,7 +151,8 @@ def clean_location(df):
         f"unique names {unique_before} -> {df['admin_division_name'].nunique()} "
         "(e.g. 'Balochistān' and 'Balochistan' merged)"])
 
-    # 6. Decision #6: population 0 means "unknown", not "nobody lives there"
+    # 6 Decision msade here population 0 means "unknown", not "nobody lives there"
+    #Because it is not realistically possible for a province to exist without people
     before = df.shape
     zeros = df["admin_division_population"].eq(0)
     df.loc[zeros, "admin_division_population"] = np.nan
@@ -180,7 +161,6 @@ def clean_location(df):
         f"total NaN now: {int(df['admin_division_population'].isna().sum()):,} "
         "(cannot be rebuilt from lat/lon, left missing)"])
 
-    # 7. Location accuracy: ordered category + numeric km
     before = df.shape
     df["location_accuracy"] = df["location_accuracy"].fillna("unknown").astype(str).str.strip()
     unexpected = sorted(set(df["location_accuracy"]) - set(ACCURACY_ORDER))
@@ -192,7 +172,7 @@ def clean_location(df):
     _step("location_accuracy -> ordered + location_accuracy_km", before, df.shape, [
         f"unknown -> NaN km: {int(df['location_accuracy_km'].isna().sum()):,}"])
 
-    # 8. ISO3 + continent
+    #  ISO3 + continent
     before = df.shape
     df["country_iso3"] = df["country_code"].map(_iso3)
     df["continent"] = df["country_code"].map(_continent)
@@ -200,7 +180,7 @@ def clean_location(df):
         f"missing iso3: {int(df['country_iso3'].isna().sum())} | "
         f"missing continent: {int(df['continent'].isna().sum())}"])
 
-    # 9. Decision #11: World Bank income group in the year of the landslide
+    #  Decision #11: World Bank income group in the year of the landslide
     before = df.shape
     history = _load_wb_history()
     year = _event_year(df)
