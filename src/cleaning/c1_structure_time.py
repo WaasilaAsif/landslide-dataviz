@@ -34,25 +34,24 @@ def _step(name, before, after):
 
 def clean_structure_time(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-    # 1. Inspect `test` rows BEFORE dropping event_import_source
     n_test = (df["event_import_source"] == "test").sum()
     print(f"[c1] `test` rows: {n_test} — kept (they are real, sourced events from 2007–2014; "
           "the label is an import artefact)")
-    # 2. Drop redundant / derivable columns
+    # 2 Drop redundant / derivable columns
     before = df.shape
     to_drop = [c for c in DROP_COLUMNS if c in df.columns]
     df = df.drop(columns=to_drop)
     _step("drop redundant columns", before, df.shape)
     for c in to_drop:
         print(f"      - {c}: {DROP_COLUMNS[c]}")
-    # 3. Parse dates
+    #  Parse dates
     before = df.shape
     df["event_date"] = pd.to_datetime(df["event_date"], format=DATE_FORMAT, errors="coerce")
     n_bad = df["event_date"].isna().sum()
     print(f"[c1] unparseable dates: {n_bad}")
     df = df.dropna(subset=["event_date"])
     _step("parse dates", before, df.shape)
-    # 4. Year range
+    # 4 Year range
     before = df.shape
     dropped_years = df.loc[df["event_date"].dt.year < MIN_YEAR, "event_date"].dt.year.value_counts().sort_index()
     df = df[df["event_date"].dt.year >= MIN_YEAR]
